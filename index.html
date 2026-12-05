@@ -957,14 +957,14 @@ function ritesCell(i){
 function notesCell(i){
   const s=state.stops[i],ps=[];let prev=null,m=0;
   if(s.advance.length){const names=s.advance.map((nm,k)=>k===0&&s.advancePhone?nm+advancePhone(nm):nm);ps.push(P([R('先遣：'),R(names.join('、'))],{jc:'both',line:240,gap:1,sz:22,sp:-24}));prev='advance'}
-  if(isRail(s)&&s.deputyOn){ps.push(P(richRuns(`${stationShort(s.place)}值班副站長：${hsrPhone(s.place)||'？'}`,{}),{jc:'left',line:240,gap:prev?0:1,sp:-24}));prev='deputy'}
+  if(isRail(s)&&s.deputyOn){ps.push(P(richRuns(`${stationShort(s.place)}值班副站長：${hsrPhone(s.place)||'？'}`,{}),{jc:'both',line:240,gap:prev?0:1,sp:-24}));prev='deputy'}
   for(const l of [...s.notes.filter(x=>x.kind==='contact'),...s.notes.filter(x=>x.kind!=='contact')]){
     if(!l.text.trim())continue;
     const c=lineColor('notes',l),b=lineBold('notes',l),gap=l.kind==='note'?(prev==='note'||prev==='sub'?0:prev?1.5:1):l.kind==='sub'?(prev==='note'||prev==='sub'||prev==='pre'?0:1):l.kind!==prev?1:0;
-    if(l.kind==='sub'){m++;ps.push(P([R('('+m+')',b,c),...richRuns(l.text,{b,c})],{jc:'left',line:240,gap,hang:360}));prev='sub';continue}// 次一階：與 ※ 同一左緣，換行對齊括號後
+    if(l.kind==='sub'){m++;ps.push(P([R('('+m+')',b,c),...richRuns(l.text,{b,c})],{jc:'both',line:240,gap,hang:360}));prev='sub';continue}// 次一階：與 ※ 同一左緣，換行對齊括號後
     m=0;
-    if(l.kind==='note')ps.push(P([R('※',b,c),...richRuns(l.text.replace(/^※\s*/,''),{b,c})],{jc:'left',line:240,gap,hang:194,hangLeft:208}));
-    else ps.push(P(richRuns(l.text,{b,c}),{jc:'left',line:240,gap}));
+    if(l.kind==='note')ps.push(P([R('※',b,c),...richRuns(l.text.replace(/^※\s*/,''),{b,c})],{jc:'both',line:240,gap,hang:194,hangLeft:208}));
+    else ps.push(P(richRuns(l.text,{b,c}),{jc:'both',line:240,gap}));
     prev=l.kind;
   }
   return ps;
@@ -1262,7 +1262,7 @@ let previewSingle=ls.get('survey-editor-v1:preview-single')==='1';
 function previewRender(){
   const single=previewSingle,rows=buildModel().filter(r=>!single||r.kind==='head'||r.id===selected);
   $('previewScope').textContent=single?'全表預覽':'單項預覽';$('previewScope').classList.toggle('primary',single);
-  let h='<table class="survey"><colgroup><col style="width:10.27%"><col style="width:13.58%"><col style="width:48.88%"><col style="width:27.27%"></colgroup><tbody>';
+  let h='<table class="survey"><colgroup>'+COLS.map(w=>`<col style="width:${(w/TBL_W*100).toFixed(2)}%">`).join('')+'</colgroup><tbody>';
   for(const r of rows){
     const sel=r.id&&r.id===selected?' selected-row':'';
     if(r.kind==='title')h+=`<tr data-id="global" class="title-row${sel}"><td colspan="4">${r.paras.map(paraHTML).join('')}</td></tr>`;
@@ -1601,7 +1601,7 @@ async function readZip(buffer){
 // 產生 Word：版面依原紀錄表（A4、標楷體 12pt、雙線外框、欄寬 1195/1295/4961/2989）
 const xmlEsc=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f￾￿]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KAI='<w:rFonts w:ascii="標楷體" w:eastAsia="標楷體" w:hAnsi="標楷體"/>';
-const COLS=[1072,1418,5103,2847],TBL_W=10440; // 依使用者校正的 Word（11/07）
+const COLS=[1072,1418,4536,3414],TBL_W=10440; // 依使用者校正的 Word（11/07）；注意事項欄由儀節欄撥 1 公分（567）加寬
 // 中文避頭尾字元（與原紀錄表的 Word 設定相同）
 const NO_BREAK_AFTER='([{£¥‘“‵〈《「『【〔〝︵︷︹︻︽︿﹁﹃﹙﹛﹝（｛',NO_BREAK_BEFORE='!),.:;?]}¢·–—’”•‥…‧′╴、。〉》」』】〕〞︰︱︳︴︶︸︺︼︾﹀﹂﹄﹏﹐﹑﹒﹔﹕﹖﹗﹚﹜﹞！），．：；？］｜｝､';
 function wRun(r,tight,p={}){const sp=p.sp!=null&&tight?p.sp:tight?-20:null;return `<w:r><w:rPr>${KAI}${r.b?'<w:b/><w:bCs/>':''}${r.c?`<w:color w:val="${HEX[r.c]}"/>`:''}${sp!=null?`<w:spacing w:val="${sp}"/>`:''}${p.sz?`<w:sz w:val="${p.sz}"/><w:szCs w:val="${p.sz}"/>`:''}</w:rPr>${String(r.t).split('\n').map(x=>`<w:t xml:space="preserve">${xmlEsc(x)}</w:t>`).join('<w:br/>')}</w:r>`}
