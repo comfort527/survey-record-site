@@ -292,6 +292,9 @@ dialog p{font-size:18px;line-height:1.7;color:#566b78;white-space:pre-line}
 .cloud-empty{font-size:15px;color:#7d8991;padding:6px 0}
 #cloudDialog{max-width:640px}
 .rail-seating .block-title .seat-map-btn{margin-left:auto}
+.weather-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}.weather-tools .hint{font-size:13px}
+.cwa-btn{font-size:14px!important;color:var(--blue);border-color:#9cc9bf;background:#effaf6;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.cwa-btn::before{content:'';width:16px;height:16px;background:currentColor;-webkit-mask:var(--i-cloud) center/contain no-repeat;mask:var(--i-cloud) center/contain no-repeat}
 .seat-map-dialog{width:min(1180px,96vw);max-width:none;height:min(92dvh,1200px);padding:12px 14px;flex-direction:column}
 .seat-map-dialog[open]{display:flex}
 .seat-map-head{display:flex;align-items:center;gap:10px;flex:none;margin-bottom:8px}
@@ -741,7 +744,7 @@ const PT=724/522; // 預覽：表格寬 522pt 對應 724px
 // ── 常用資料庫預設值（可在「常用資料庫」修改，並以「匯出已校訂 HTML」寫回檔案）──
 const DEFAULT_DB={
   kind:'survey-editor-database',version:1,history:[],
-  settings:{prepLead:15,origin:'敦南寓所',escort:''},escorts:[],
+  settings:{prepLead:15,origin:'敦南寓所',escort:'',cwaKey:''},escorts:[],
   shortNames:[['敦南寓所','敦南'],['陽明寓所','陽明'],['公保大樓','公保']],
   members:[],
   residence:[],
@@ -1122,7 +1125,7 @@ function editorGlobal(){
   return `<div class="editor-heading"><div class="eyebrow">文件設定</div><span class="hint">標題日期取自上方「勤務日期」</span></div>
   <div class="editor-columns"><div class="editor-main">
     <div class="block basic-block">
-      <div class="grid-5"><div class="field"><span>地區</span><details class="region-picker"><summary>${esc(regions.join('、')||'選擇地區')}</summary><div class="region-options">${regionOptions.map(name=>`<label class="toggle"><input type="checkbox" data-weather-region="${esc(name)}" ${regions.includes(name)?'checked':''}>${esc(name)}</label>`).join('')}<button type="button" class="small primary region-done" data-close-picker>完成</button></div></details></div><label class="field"><span>氣溫（度）</span><input data-range="temp" value="${esc(tempText(g))}" placeholder="18-20" inputmode="numeric" maxlength="5" autocomplete="off"></label>${field('g.rain','降雨（%）',g.rain,{ph:'0'})}${field('g.attire','服裝',g.attire,{list:'attireList',ph:'勤務衫'})}${selectEl('g.escort',`隨行 ${toggleEl('g.escortOn','列出',g.escortOn)}`,g.escort,escortOptions)}</div>
+      <div class="grid-5"><div class="field"><span>地區</span><details class="region-picker"><summary>${esc(regions.join('、')||'選擇地區')}</summary><div class="region-options">${regionOptions.map(name=>`<label class="toggle"><input type="checkbox" data-weather-region="${esc(name)}" ${regions.includes(name)?'checked':''}>${esc(name)}</label>`).join('')}<button type="button" class="small primary region-done" data-close-picker>完成</button></div></details></div><label class="field"><span>氣溫（度）</span><input data-range="temp" value="${esc(tempText(g))}" placeholder="18-20" inputmode="numeric" maxlength="5" autocomplete="off"></label>${field('g.rain','降雨（%）',g.rain,{ph:'0'})}${field('g.attire','服裝',g.attire,{list:'attireList',ph:'勤務衫'})}${selectEl('g.escort',`隨行 ${toggleEl('g.escortOn','列出',g.escortOn)}`,g.escort,escortOptions)}</div><div class="weather-tools"><button type="button" class="small cwa-btn" data-cwa-fetch title="依地區與勤務日期，從中央氣象署一週預報帶入氣溫與降雨機率">取得氣象署預報</button><span class="hint">依地區與勤務日期帶入氣溫、降雨機率</span></div>
     </div>
     <div class="block basic-block"><div class="block-title"><h3>出發場所</h3></div><div class="grid-3 origin-row">${selectEl('g.originCity','縣市',g.originCity,[['','全部縣市'],...CITIES.map(c=>[c,c])])}${field('g.origin','場所名稱',g.origin,{list:'originPlaceList',ph:'選擇或輸入出發場所'})}<label class="field"><span>離開時間</span><input data-side="depart" value="${esc(departOf())}" placeholder="0900" inputmode="numeric" maxlength="4" autocomplete="off"></label></div><datalist id="originPlaceList">${originOptions(g.originCity)}</datalist></div>
   </div><div class="editor-side">
@@ -1729,7 +1732,7 @@ function dbRender(){
     const groups=DB.notePhraseGroups.map((g,i,a)=>`<div class="phrase-group" data-pg="${i}"><div class="pg-head"><input data-pg-name value="${esc(g.name)}" placeholder="種類名稱（例：車隊）" aria-label="種類名稱"><button type="button" class="small" data-pg-move="-1" title="往前移" ${i?'':'disabled'}>↑</button><button type="button" class="small" data-pg-move="1" title="往後移" ${i<a.length-1?'':'disabled'}>↓</button><button type="button" class="small danger" data-pg-del title="刪除這個種類">×</button></div><textarea data-pg-items placeholder="每行一個片語">${esc(lines2text(g.items))}</textarea></div>`).join('');
     c.innerHTML=`<div class="phrase-groups-head"><h3>注意事項片語</h3><button type="button" class="small" data-pg-add>＋ 新增種類</button><button type="button" class="small save" data-pg-save>儲存片語</button></div><p class="hint">自行分種類，每個種類內每行一個片語；編輯區會依種類切換顯示。結尾是「？」的片語插入為紅字（待確認），其他為藍字（已確認）。片語中的「…」插入後會自動選取，一句有多個「…」時按 Tab 跳到下一個。注意事項旁的書籤圖示可把該條直接存成片語。</p><div class="db-grid phrase-groups">${groups||'<p class="empty-hint">尚無片語，按「＋ 新增種類」開始。</p>'}</div>`;
   }else{
-    c.innerHTML=`<div class="phrase-groups-head"><h3>設定</h3><button type="button" class="small save" data-settings-save>儲存設定</button></div><p class="hint">修改後按「儲存設定」；直接關閉視窗也會自動儲存。</p><h3 class="db-sec-title">人員</h3><div class="db-grid"><label class="field"><span>本隊人員（每行一人，依此順序輸出）</span><textarea data-db-list="members">${esc(lines2text(DB.members))}</textarea></label><label class="field"><span>寓所人員（每行一人，依此順序輸出）</span><textarea data-db-list="residence">${esc(lines2text(DB.residence))}</textarea></label><label class="field"><span>高鐵 5、7 車選單不列入的人員（每行一人）</span><textarea data-db-list="seatExcluded">${esc(lines2text(DB.seatExcluded||[]))}</textarea></label><label class="field"><span>先遣人員（每行「姓名 電話」）</span><textarea data-db-advance>${esc(DB.advance.map(a=>(a.name+' '+a.phone).trim()).join('\n'))}</textarea></label><div class="field"><label class="field"><span>座車隨行選項（每行一人，可新增）</span><textarea data-db-list="escorts">${esc(lines2text(DB.escorts))}</textarea></label><span>座車隨行預設（新增紀錄時套用）</span><select data-db-setting="escort"><option value="">不預設</option>${DB.escorts.map(n=>`<option value="${esc(n)}" ${DB.settings.escort===n?'selected':''}>${esc(n)}</option>`).join('')}</select><span style="margin-top:10px">預設出發／返抵場所</span><input data-db-setting="origin" value="${esc(DB.settings.origin||'')}" list="placeList"></div></div><h3 class="db-sec-title">其他設定</h3><div class="db-grid"><label class="field"><span>服裝選項（每行一項）</span><textarea data-db-list="attire">${esc(lines2text(DB.attire))}</textarea></label><label class="field"><span>備車提前（分鐘）</span><input data-db-setting="prepLead" value="${esc(DB.settings.prepLead)}" inputmode="numeric"></label><label class="field"><span>場所簡稱（每行「全名=簡稱」，用於「返敦南」）</span><textarea data-db-short>${esc(DB.shortNames.map(([a,b])=>a+'='+b).join('\n'))}</textarea></label></div>`;
+    c.innerHTML=`<div class="phrase-groups-head"><h3>設定</h3><button type="button" class="small save" data-settings-save>儲存設定</button></div><p class="hint">修改後按「儲存設定」；直接關閉視窗也會自動儲存。</p><h3 class="db-sec-title">人員</h3><div class="db-grid"><label class="field"><span>本隊人員（每行一人，依此順序輸出）</span><textarea data-db-list="members">${esc(lines2text(DB.members))}</textarea></label><label class="field"><span>寓所人員（每行一人，依此順序輸出）</span><textarea data-db-list="residence">${esc(lines2text(DB.residence))}</textarea></label><label class="field"><span>高鐵 5、7 車選單不列入的人員（每行一人）</span><textarea data-db-list="seatExcluded">${esc(lines2text(DB.seatExcluded||[]))}</textarea></label><label class="field"><span>先遣人員（每行「姓名 電話」）</span><textarea data-db-advance>${esc(DB.advance.map(a=>(a.name+' '+a.phone).trim()).join('\n'))}</textarea></label><div class="field"><label class="field"><span>座車隨行選項（每行一人，可新增）</span><textarea data-db-list="escorts">${esc(lines2text(DB.escorts))}</textarea></label><span>座車隨行預設（新增紀錄時套用）</span><select data-db-setting="escort"><option value="">不預設</option>${DB.escorts.map(n=>`<option value="${esc(n)}" ${DB.settings.escort===n?'selected':''}>${esc(n)}</option>`).join('')}</select><span style="margin-top:10px">預設出發／返抵場所</span><input data-db-setting="origin" value="${esc(DB.settings.origin||'')}" list="placeList"></div></div><h3 class="db-sec-title">中央氣象署</h3><div class="db-grid"><div class="field"><label for="cwaKeyInput">氣象資料開放平臺授權碼</label><div class="token-row"><input id="cwaKeyInput" type="password" data-db-setting="cwaKey" value="${esc(DB.settings.cwaKey||'')}" placeholder="CWA-…" autocomplete="off" spellcheck="false"><button type="button" class="small" data-cwa-key-show>顯示</button></div><p class="hint">文件設定的「取得預報」用這組授權碼，依地區與勤務日期帶入氣溫、降雨機率。授權碼到 opendata.cwa.gov.tw 登入會員後取得；會跟著資料庫上傳雲端，不會寫進網頁。</p></div></div><h3 class="db-sec-title">其他設定</h3><div class="db-grid"><label class="field"><span>服裝選項（每行一項）</span><textarea data-db-list="attire">${esc(lines2text(DB.attire))}</textarea></label><label class="field"><span>備車提前（分鐘）</span><input data-db-setting="prepLead" value="${esc(DB.settings.prepLead)}" inputmode="numeric"></label><label class="field"><span>場所簡稱（每行「全名=簡稱」，用於「返敦南」）</span><textarea data-db-short>${esc(DB.shortNames.map(([a,b])=>a+'='+b).join('\n'))}</textarea></label></div>`;
   }
 }
 for(const b of document.querySelectorAll('[data-db-tab]'))b.onclick=()=>{dbTab=b.dataset.dbTab;dbRender()};
@@ -1973,6 +1976,44 @@ function setSeatMap(car){for(const b of document.querySelectorAll('[data-seat-ma
 document.addEventListener('click',e=>{if(e.target.closest('[data-seat-map-open]')){for(const f of $('seatMapDialog').querySelectorAll('figure')){const img=f.querySelector('img');if(!img.src)img.src=SEAT_MAPS[f.dataset.car]}$('seatMapDialog').showModal();return}const t=e.target.closest('[data-seat-map]');if(t)setSeatMap(t.dataset.seatMap)});
 $('seatMapClose').onclick=()=>$('seatMapDialog').close();
 $('seatMapDialog').addEventListener('click',e=>{if(e.target===$('seatMapDialog'))$('seatMapDialog').close()});
+
+// ── 中央氣象署一週縣市預報（F-D0047-091）：依地區與勤務日期帶入氣溫、降雨機率 ──
+const CWA_COUNTY={台北:['臺北市'],新北:['新北市'],桃園:['桃園市'],新竹:['新竹市','新竹縣'],苗栗:['苗栗縣'],台中:['臺中市'],彰化:['彰化縣'],南投:['南投縣'],雲林:['雲林縣'],嘉義:['嘉義市','嘉義縣'],台南:['臺南市'],高雄:['高雄市'],屏東:['屏東縣'],宜蘭:['宜蘭縣'],花蓮:['花蓮縣'],台東:['臺東縣'],基隆:['基隆市'],澎湖:['澎湖縣'],金門:['金門縣'],連江:['連江縣']};
+const nextDateStr=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd+1)).toISOString().slice(0,10)};
+const mdText=iso=>String(iso||'').slice(5,10).replace('-','/');
+async function fetchCwaWeather(btn){
+  const g=state.global,key=String(DB.settings.cwaKey||'').trim();
+  if(!key){notify('請先到「常用資料庫 → 設定」貼上中央氣象署授權碼');return}
+  const regions=selectedRegions();if(!regions.length){notify('請先選擇地區');return}
+  const names=[...new Set(regions.flatMap(r=>CWA_COUNTY[r]||[]))];if(!names.length){notify('「'+regions.join('、')+'」無法對應氣象署縣市');return}
+  const day=String(g.date||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(day)){notify('請先填勤務日期');return}
+  const back=returnTimeOf(),late=timeValid(back)&&back>='1800';
+  const winStart=day+'T06:00:00+08:00',winEnd=(late?nextDateStr(day)+'T06:00:00':day+'T18:00:00')+'+08:00';
+  const url='https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-D0047-091?'+new URLSearchParams({Authorization:key,format:'JSON',LocationName:names.join(','),ElementName:'最高溫度,最低溫度,12小時降雨機率'});
+  const label=btn?.textContent;if(btn){btn.disabled=true;btn.textContent='取得中…'}
+  let data;
+  try{const res=await fetch(url,{cache:'no-store'});if(res.status===401){notify('氣象署授權碼不正確，請到「常用資料庫 → 設定」確認');return}if(!res.ok)throw Error('HTTP '+res.status);data=await res.json()}
+  catch(e){notify('取得氣象預報失敗：'+e.message);return}
+  finally{if(btn?.isConnected){btn.disabled=false;btn.textContent=label}}
+  const locs=data?.records?.Locations?.[0]?.Location||[];if(!locs.length){notify('氣象署沒有回傳「'+names.join('、')+'」的預報');return}
+  const lows=[],highs=[],pops=[];let first='',last='';
+  for(const loc of locs)for(const el of loc.WeatherElement||[])for(const t of el.Time||[]){
+    if(!first||t.StartTime<first)first=t.StartTime;if(!last||t.EndTime>last)last=t.EndTime;
+    if(!(t.StartTime<winEnd&&t.EndTime>winStart))continue;
+    const v=t.ElementValue?.[0]||{},num=x=>{const n=Number(x);return x!==''&&x!=null&&Number.isFinite(n)?n:null};
+    if(el.ElementName==='最低溫度'){const n=num(v.MinTemperature);if(n!=null)lows.push(n)}
+    else if(el.ElementName==='最高溫度'){const n=num(v.MaxTemperature);if(n!=null)highs.push(n)}
+    else if(el.ElementName==='12小時降雨機率'){const n=num(v.ProbabilityOfPrecipitation);if(n!=null)pops.push(n)}
+  }
+  if(!lows.length&&!highs.length&&!pops.length){notify(`氣象署一週預報目前只涵蓋 ${mdText(first)}–${mdText(last)}，${mdText(day)} 不在範圍內`);return}
+  pushUndo();const done=[];
+  if(lows.length&&highs.length){g.tempLow=String(Math.min(...lows));g.tempHigh=String(Math.max(...highs));done.push(`氣溫 ${g.tempLow}-${g.tempHigh} 度`)}
+  if(pops.length){g.rain=String(Math.max(...pops));done.push(`降雨 ${g.rain}%`)}
+  render();saveSoon();
+  const skipped=[!(lows.length&&highs.length)&&'氣溫',!pops.length&&'降雨機率'].filter(Boolean);
+  notify(`已帶入氣象署預報（${names.join('、')}，${mdText(day)}${late?' 白天至晚上':' 白天'}）：${done.join('、')}${skipped.length?`；${skipped.join('、')}尚無預報（降雨機率只預報約 3 天內），未更動`:''}`);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cwa-fetch]');if(b){e.preventDefault();fetchCwaWeather(b);return}const k=e.target.closest('[data-cwa-key-show]');if(k){const i=$('cwaKeyInput'),show=i.type==='password';i.type=show?'text':'password';k.textContent=show?'隱藏':'顯示'}});
 
 // ── 啟動 ──
 cloudStoreCfg();renderDatalists();render();
