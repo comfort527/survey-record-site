@@ -298,6 +298,8 @@ dialog p{font-size:18px;line-height:1.7;color:#566b78;white-space:pre-line}
 /* ── 中尺寸 ── */
 @media(max-width:1200px){.editor-columns{display:flex;flex-direction:column;gap:10px;align-items:stretch}.editor-main>*,.editor-side>*{min-width:0;max-width:100%}.editor-columns>.editor-main,.editor-columns>.editor-side{display:contents}.editor-main>.basic-single-row{order:1}.editor-main>.transport-inline-block{order:2}.editor-main>.place-card{order:3}.editor-main>.time-section{order:4}.editor-main>.contact-section{order:5}.editor-side>.unit-section{order:6}.editor-main>.notes-section{order:7}}
 @media(min-width:1401px){.basic-single-row{width:calc((100% - 12px) / 2.15)}}
+/* 電腦版兩欄時，右欄（儀節）跟著編輯區捲動停在上方；儀節比畫面長時可在右欄內捲動 */
+@media(min-width:1201px){.editor-columns>.editor-side{position:sticky;top:0;max-height:calc(var(--editor-h,80vh) - 28px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:18px}}
 @media(max-width:1000px){
   .workspace{grid-template-columns:290px minmax(0,1fr)}
   .main-col{display:block}
@@ -1862,6 +1864,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const d of docum
 // 多行輸入框在隱藏時算不出高度（手機的編輯頁），顯示後或視窗改變時重新計算
 function regrowLines(){for(const t of document.querySelectorAll('#editor .line-row textarea'))if(t.offsetParent)autoGrow(t)}
 let regrowTimer;addEventListener('resize',()=>{clearTimeout(regrowTimer);regrowTimer=setTimeout(regrowLines,150)});
+new ResizeObserver(()=>document.documentElement.style.setProperty('--editor-h',$('editor').clientHeight+'px')).observe($('editor'));
 
 // ══ 版面比照道路表編輯器：電腦版工具列、手機底部分頁與工具面板、雲端分頁、狀態提示與動畫 ══
 {
