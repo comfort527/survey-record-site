@@ -601,6 +601,18 @@ body[data-mobile-view="list"] .workspace>aside,body[data-mobile-view="edit"] .ed
 body[data-mobile-view="preview"] .preview-pane{animation:pm-fade .18s ease}
 .mobile-tabbar::before{transition:transform .22s cubic-bezier(.3,.7,.2,1)}
 }
+/* ── 儀節、注意事項輸入框：改成格線樣式（左側一條直線、每行之間一條橫線，不用圓角框） ── */
+#editor .line-row{margin-bottom:0;row-gap:0;column-gap:0;align-items:stretch}
+#editor .line-row>.line-kind{align-self:start;margin:4px 5px 0 0}
+#editor .line-row>.line-tools{align-self:stretch;align-items:flex-start;padding:4px 0 4px 6px;border-bottom:1px solid #5f5a52}
+#editor :not(.line-row)+.line-row>.line-tools{border-top:1px solid #5f5a52}
+#editor .line-row textarea{border:0;border-left:1px solid #5f5a52;border-bottom:1px solid #5f5a52;border-radius:0;background:transparent;box-shadow:none;padding:6px 8px;min-height:38px}
+#editor :not(.line-row)+.line-row textarea{border-top:1px solid #5f5a52}
+#editor .line-row textarea:focus{background:#ffffffd9;box-shadow:inset 0 -2px 0 var(--blue)}
+@media(max-width:700px){
+#editor .line-row>.line-tools{padding:4px 0 6px 8px;border-left:1px solid #5f5a52;border-top:0!important}
+#editor .line-row textarea{border-bottom:1px dashed #c9c2b6}
+}
 </style>
 </head>
 <body data-mobile-view="list">
