@@ -708,7 +708,7 @@ function setTripRole(s,role){const air=/機場$/.test(canon(s.place))||(!s.place
 const LEG_MODES={car:'車行',walk:'步行',none:'不列'};
 const TONES=['','red','blue','green','black'];
 const HEX={blue:'0000FF',red:'EE0000',green:'006600'};
-const LINE_KINDS={rites:[['step','步驟'],['sub','(1)'],['note','※'],['pre','說明']],notes:[['note','※'],['pre','一般']]};
+const LINE_KINDS={rites:[['step','步驟'],['sub','(1)'],['note','※'],['pre','說明']],notes:[['note','※'],['sub','(1)'],['pre','一般']]};
 const PT=724/522; // 預覽：表格寬 522pt 對應 724px
 
 // ── 常用資料庫預設值（可在「常用資料庫」修改，並以「匯出已校訂 HTML」寫回檔案）──
@@ -953,12 +953,14 @@ function ritesCell(i){
   return ps;
 }
 function notesCell(i){
-  const s=state.stops[i],ps=[];let prev=null;
+  const s=state.stops[i],ps=[];let prev=null,m=0;
   if(s.advance.length){const names=s.advance.map((nm,k)=>k===0&&s.advancePhone?nm+advancePhone(nm):nm);ps.push(P([R('先遣：'),R(names.join('、'))],{jc:'both',line:240,gap:1,sz:22,sp:-24}));prev='advance'}
   if(isRail(s)&&s.deputyOn){ps.push(P(richRuns(`${stationShort(s.place)}值班副站長：${hsrPhone(s.place)||'？'}`,{}),{jc:'left',line:240,gap:prev?0:1,sp:-24}));prev='deputy'}
   for(const l of [...s.notes.filter(x=>x.kind==='contact'),...s.notes.filter(x=>x.kind!=='contact')]){
     if(!l.text.trim())continue;
-    const c=lineColor('notes',l),b=lineBold('notes',l),gap=l.kind==='note'?(prev==='note'?0:prev?1.5:1):l.kind!==prev?1:0;
+    const c=lineColor('notes',l),b=lineBold('notes',l),gap=l.kind==='note'?(prev==='note'||prev==='sub'?0:prev?1.5:1):l.kind==='sub'?(prev==='note'||prev==='sub'||prev==='pre'?0:1):l.kind!==prev?1:0;
+    if(l.kind==='sub'){m++;ps.push(P([R('('+m+')',b,c),...richRuns(l.text,{b,c})],{jc:'left',line:240,gap,hang:360}));prev='sub';continue}// 次一階：與 ※ 同一左緣，換行對齊括號後
+    m=0;
     if(l.kind==='note')ps.push(P([R('※',b,c),...richRuns(l.text.replace(/^※\s*/,''),{b,c})],{jc:'left',line:240,gap,hang:194,hangLeft:208}));
     else ps.push(P(richRuns(l.text,{b,c}),{jc:'left',line:240,gap}));
     prev=l.kind;
@@ -1242,6 +1244,7 @@ function lineEditor(s,key,opt={}){
   if(notesMain)h+='<div class="notes-body">';
   if(!contact&&key!=='rites')h+=notePhraseRow(key,s);
   h+=rows.map(([l,i],k)=>{
+    if(key==='notes'&&l.kind!=='sub'&&l.text.trim())m=0;
     const tag=l.kind==='step'?(l.text.trim()?(m=0,(++n)+'.'):'#'):l.kind==='sub'?(l.text.trim()?'('+(++m)+')':'( )'):l.kind==='note'?'※':l.kind==='contact'?'聯絡':'說明',c=lineColor(key,l);
     return `<div class="line-row kind-${l.kind} tone-${c||'black'} ${lineBold(key,l)?'bold':''}" data-list="${key}" data-index="${i}" ${scope?`data-scope="${scope}"`:''}><button type="button" class="line-kind" data-line-act="kind" ${contact?'disabled':''} title="${contact?'聯絡人（綠字）':`切換類型：${LINE_KINDS[key].map(x=>x[1]).join('／')}`}">${tag}</button><textarea rows="1" data-line-text="${key}" data-index="${i}" aria-label="${title}第 ${k+1} 行" ${contact?'placeholder="例如：主辦王○○09xx-xxxxxx"':''}>${esc(l.text)}</textarea><div class="line-tools"><button type="button" class="small tone-btn" data-line-act="tone" title="切換顏色"><span class="tone-dot ${c||'black'}"></span>${toneLabel(key,l)}</button>${l.kind==='step'||l.kind==='sub'||l.kind==='pre'?`<button type="button" class="small bold-btn ${lineBold(key,l)?'on':''}" data-line-act="bold" title="粗體">粗</button>`:''}${key==='notes'&&l.kind==='note'?'<button type="button" class="small phrase-save" data-phrase-save title="存為片語" aria-label="存為片語"></button>':''}<button type="button" class="small" data-line-act="up" ${k===0?'disabled':''} aria-label="上移">↑</button><button type="button" class="small" data-line-act="down" ${k===rows.length-1?'disabled':''} aria-label="下移">↓</button><button type="button" class="small danger" data-line-act="del" aria-label="刪除">×</button></div></div>`;
   }).join('');
@@ -1445,7 +1448,7 @@ function focusLine(key,i,pos){const t=$('editor').querySelector(`textarea[data-l
 function parseLinesText(text,key){
   return String(text||'').split('\n').map(t=>t.trim()).filter(Boolean).map(t=>{
     if(/^※/.test(t))return blankLine('note',t.replace(/^※\s*/,''));
-    if(key==='rites'&&/^[(（]\d{1,2}[)）]\s*/.test(t))return blankLine('sub',t.replace(/^[(（]\d{1,2}[)）]\s*/,''));
+    if((key==='rites'||key==='notes')&&/^[(（]\d{1,2}[)）]\s*/.test(t))return blankLine('sub',t.replace(/^[(（]\d{1,2}[)）]\s*/,''));
     if(key==='rites'&&/^\d{1,2}\s*[.．、]\s*/.test(t))return blankLine('step',t.replace(/^\d{1,2}\s*[.．、]\s*/,''));
     if(key==='notes'&&/0\d{1,3}-?\d{3,4}-?\d{3,4}/.test(t))return blankLine('contact',t);
     return blankLine(key==='rites'?'pre':'pre',t);
@@ -1488,7 +1491,7 @@ $('editor').addEventListener('click',e=>{
     editorRender();previewRender();saveSoon();return}
   if(b.dataset.prepAdd){pushUndo();s.prepTimes.push({label:b.dataset.prepAdd,time:''});editorRender();previewRender();saveSoon();if(b.dataset.prepAdd!=='依中心勤務命令辦理')$('editor').querySelector(`[data-prep="${s.prepTimes.length-1}"][data-prep-field="time"]`)?.focus();return}
   if(b.dataset.prepDel!==undefined){pushUndo();s.prepTimes.splice(+b.dataset.prepDel,1);editorRender();previewRender();saveSoon();return}
-  if(b.dataset.lineAdd){pushUndo();const key=b.dataset.lineAdd,cur=key==='rites'?editingLineIndex(key):-1,at=cur>=0&&cur<s[key].length?cur+1:s[key].length;s[key].splice(at,0,blankLine(b.dataset.kind,''));editorRender();previewRender();saveSoon();focusLine(key,at,0);return}
+  if(b.dataset.lineAdd){pushUndo();const key=b.dataset.lineAdd,cur=key==='rites'||key==='notes'?editingLineIndex(key):-1,at=cur>=0&&cur<s[key].length?cur+1:s[key].length;s[key].splice(at,0,blankLine(b.dataset.kind,''));editorRender();previewRender();saveSoon();focusLine(key,at,0);return}
   if(b.dataset.phraseToggle!==undefined){phraseOpen=!phraseOpen;ls.set(KEY.phraseOpen,phraseOpen?'1':'0');b.classList.toggle('on',phraseOpen);b.setAttribute('aria-expanded',String(phraseOpen));b.textContent='片語'+(phraseOpen?' ▴':' ▾');$('editor').querySelector('.phrase-box')?.classList.toggle('is-closed',!phraseOpen);return}
   if(b.dataset.phraseCat!==undefined){phraseSearch='';notePhraseCat=b.dataset.phraseCat;ls.set(KEY.phraseCat,notePhraseCat);editorRender();return}
   if(b.dataset.phrase){const key=b.dataset.phrase,text=b.dataset.text,note=text.startsWith('※');
