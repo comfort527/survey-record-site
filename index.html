@@ -295,7 +295,9 @@ dialog p{font-size:18px;line-height:1.7;color:#566b78;white-space:pre-line}
 .cloud-empty{font-size:15px;color:#7d8991;padding:6px 0}
 #cloudDialog{max-width:640px}
 .rail-seating .seat-map-btn{font-size:14px!important;padding:2px 10px!important;white-space:nowrap}
-.rail-fixed .seat-map-btn{margin-left:auto}
+.rail-fixed .seat-map-btn{margin-left:auto;margin-right:31px}
+.rail-seating .rail-seat-row{padding:0 8px}
+.rail-seating .rail-pick{padding:0 8px}
 .weather-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}.weather-area{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:#51636e}.weather-area select{width:auto;max-width:230px;font-size:14px;padding:2px 6px}.weather-tools .hint{font-size:13px}
 .cwa-btn{font-size:14px!important;color:var(--blue);border-color:#9cc9bf;background:#effaf6;font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .cwa-btn::before{content:'';width:16px;height:16px;background:currentColor;-webkit-mask:var(--i-cloud) center/contain no-repeat;mask:var(--i-cloud) center/contain no-repeat}
@@ -1250,8 +1252,8 @@ function toggleRailPick(s,key,label){
 function railSeatingEditor(s){
   if(s.type!=='hsr_depart')return '';
   sanitizeRailSeats(s);
-  const row=(car,key)=>s[railCarFlag(key)]===false?`<button type="button" class="small" data-add-seat-car="${key}">＋ 加入 ${car} 車</button>`:`<div class="rail-seat-row"><span>${car} 車：</span><input data-rail-free="${key}" value="${esc(railPassengerText(s,key))}" placeholder="輸入人員、座位或備註" aria-label="${car} 車人員與座位" autocomplete="off"><button type="button" class="small seat-map-btn" data-seat-map-open="${car}" title="開啟 ${car} 號車座位圖">座位圖</button><button type="button" class="small danger rail-car-remove" data-remove-seat-car="${key}" aria-label="刪除 ${car} 車" title="刪除 ${car} 車">x</button></div>${railPicksMarkup(s,key)}`;
-  return `<div class="rail-seating"><div class="block-title"><h3>高鐵出發站車廂配置</h3></div><div class="rail-fixed"><span>6 車：</span>${RAIL_CAR6_PEOPLE.map(([name,key])=>`<label class="rail-fixed-person">${name}<input class="rail-seat-number" data-path="${key}" value="${esc(s[key]||'')}" aria-label="${name}座位" placeholder="座位" maxlength="12" autocomplete="off"></label>`).join('')}<button type="button" class="small seat-map-btn" data-seat-map-open="6" title="開啟 6 號車座位圖">座位圖</button></div>${row('5','railSeats5')}${row('7','railSeats7')}</div>`;
+  const row=(car,key)=>s[railCarFlag(key)]===false?`<button type="button" class="small" data-add-seat-car="${key}">＋ 加入 ${car} 車</button>`:`<div class="rail-seat-row"><span>${car} 車：</span><input data-rail-free="${key}" value="${esc(railPassengerText(s,key))}" placeholder="輸入人員、座位或備註" aria-label="${car} 車人員與座位" autocomplete="off"><button type="button" class="small seat-map-btn" data-seat-map-open="${car}" title="開啟 ${car} 號車座位圖，點圖選座位">點圖選座位</button><button type="button" class="small danger rail-car-remove" data-remove-seat-car="${key}" aria-label="刪除 ${car} 車" title="刪除 ${car} 車">x</button></div>${railPicksMarkup(s,key)}`;
+  return `<div class="rail-seating"><div class="block-title"><h3>高鐵出發站車廂配置</h3></div><div class="rail-fixed"><span>6 車：</span>${RAIL_CAR6_PEOPLE.map(([name,key])=>`<label class="rail-fixed-person">${name}<input class="rail-seat-number" data-path="${key}" value="${esc(s[key]||'')}" aria-label="${name}座位" placeholder="座位" maxlength="12" autocomplete="off"></label>`).join('')}<button type="button" class="small seat-map-btn" data-seat-map-open="6" title="開啟 6 號車座位圖，點圖選座位">點圖選座位</button></div>${row('5','railSeats5')}${row('7','railSeats7')}</div>`;
 }
 function refreshRailSeatingEditor(s){const block=$('editor').querySelector('.rail-seating');if(!block)return;const opened=[...block.querySelectorAll('details[open][data-seat-picker]')].map(el=>el.dataset.seatPicker);block.outerHTML=railSeatingEditor(s);for(const key of opened){const picker=$('editor').querySelector(`[data-seat-picker="${key}"]`);if(picker)picker.open=true}}
 function advanceEditor(s){
