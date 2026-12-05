@@ -630,6 +630,10 @@ body[data-mobile-view="preview"] .preview-pane{animation:pm-fade .18s ease}
 #editor :is(.unit-section,.notes-section) .line-row>.line-kind{border-top:1px solid #5f5a52;grid-row:1}
 #editor :is(.unit-section,.notes-section) .line-row>.line-tools{margin-top:4px}
 }
+/* 聯絡人不顯示左側「聯絡」標籤 */
+#editor .contact-section .line-row>.line-kind{display:none}
+#editor .contact-section .line-row{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:700px){#editor .contact-section .line-row{grid-template-columns:minmax(0,1fr)}#editor .contact-section .line-row>.line-tools{grid-column:1}}
 </style>
 </head>
 <body data-mobile-view="list">
