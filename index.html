@@ -614,21 +614,21 @@ body[data-mobile-view="list"] .workspace>aside,body[data-mobile-view="edit"] .ed
 body[data-mobile-view="preview"] .preview-pane{animation:pm-fade .18s ease}
 .mobile-tabbar::before{transition:transform .22s cubic-bezier(.3,.7,.2,1)}
 }
-/* ── 儀節、注意事項輸入框：文字區改成表格框線（上下相連，工具鈕在框外） ── */
-#editor .line-row{margin-bottom:0;row-gap:0;column-gap:0;align-items:stretch}
-#editor .line-row>.line-kind{margin:0;border:1px solid #5f5a52;border-top:0;border-right:0;border-radius:0;background:#fffffff0;box-shadow:none;display:flex;align-items:flex-start;justify-content:center;padding:9px 0 0;min-height:38px;transform:none!important}
-#editor .line-row>.line-kind:hover:not(:disabled){background:#f3eee6}
-#editor :not(.line-row)+.line-row>.line-kind{border-top:1px solid #5f5a52}
-#editor .line-row>.line-tools{align-self:start;margin-top:4px;padding-left:6px}
-@media(min-width:701px){#editor .line-row>.line-tools{justify-content:flex-end}#editor .unit-section .line-row{grid-template-columns:44px minmax(0,1fr) 200px}#editor .notes-section .line-row{grid-template-columns:44px minmax(0,1fr) 220px}#editor .contact-section .line-row{grid-template-columns:44px minmax(0,1fr) 160px}}
-#editor .line-row textarea{border:1px solid #5f5a52;border-top:0;border-radius:0;background:#fffffff0;box-shadow:none;padding:6px 8px;min-height:38px}
-#editor :not(.line-row)+.line-row textarea{border-top:1px solid #5f5a52}
-#editor .line-row textarea:focus{background:#fff;box-shadow:inset 0 -2px 0 var(--blue)}
+/* ── 儀節、注意事項輸入框：文字區改成表格框線（聯絡人維持原本樣式）（上下相連，工具鈕在框外） ── */
+#editor :is(.unit-section,.notes-section) .line-row{margin-bottom:0;row-gap:0;column-gap:0;align-items:stretch}
+#editor :is(.unit-section,.notes-section) .line-row>.line-kind{margin:0;border:1px solid #5f5a52;border-top:0;border-right:0;border-radius:0;background:#fffffff0;box-shadow:none;display:flex;align-items:flex-start;justify-content:center;padding:9px 0 0;min-height:38px;transform:none!important}
+#editor :is(.unit-section,.notes-section) .line-row>.line-kind:hover:not(:disabled){background:#f3eee6}
+#editor :is(.unit-section,.notes-section) :not(.line-row)+.line-row>.line-kind{border-top:1px solid #5f5a52}
+#editor :is(.unit-section,.notes-section) .line-row>.line-tools{align-self:start;margin-top:4px;padding-left:6px}
+@media(min-width:701px){#editor :is(.unit-section,.notes-section) .line-row>.line-tools{justify-content:flex-end}#editor .unit-section .line-row{grid-template-columns:44px minmax(0,1fr) 200px}#editor .notes-section .line-row{grid-template-columns:44px minmax(0,1fr) 220px}}
+#editor :is(.unit-section,.notes-section) .line-row textarea{border:1px solid #5f5a52;border-top:0;border-radius:0;background:#fffffff0;box-shadow:none;padding:6px 8px;min-height:38px}
+#editor :is(.unit-section,.notes-section) :not(.line-row)+.line-row textarea{border-top:1px solid #5f5a52}
+#editor :is(.unit-section,.notes-section) .line-row textarea:focus{background:#fff;box-shadow:inset 0 -2px 0 var(--blue)}
 @media(max-width:700px){
-#editor .line-row{margin-bottom:6px}
-#editor .line-row textarea{border-top:1px solid #5f5a52}
-#editor .line-row>.line-kind{border-top:1px solid #5f5a52;grid-row:1}
-#editor .line-row>.line-tools{margin-top:4px}
+#editor :is(.unit-section,.notes-section) .line-row{margin-bottom:6px}
+#editor :is(.unit-section,.notes-section) .line-row textarea{border-top:1px solid #5f5a52}
+#editor :is(.unit-section,.notes-section) .line-row>.line-kind{border-top:1px solid #5f5a52;grid-row:1}
+#editor :is(.unit-section,.notes-section) .line-row>.line-tools{margin-top:4px}
 }
 </style>
 </head>
