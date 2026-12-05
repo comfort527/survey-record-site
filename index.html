@@ -1994,8 +1994,8 @@ const seatKeyOf=car=>car==='5'?'railSeats5':'railSeats7';
 // 目前這一車的人員與座號：[{label, seat}]
 function seatMapPeople(s,car){
   if(car==='6')return RAIL_CAR6_PEOPLE.map(([name,key])=>({label:name,key,seat:String(s[key]||'').trim().toUpperCase()}));
-  const key=seatKeyOf(car),other=car==='5'?'railSeats7':'railSeats5',theirs=s[railCarFlag(other)]===false?[]:seatTokens(railPassengerText(s,other)).map(t=>t.replace(SEAT_RE,''));
-  const tokens=seatTokens(railPassengerText(s,key)),list=tokens.map(t=>({label:t.replace(SEAT_RE,''),seat:(t.match(SEAT_RE)||[])[1]||''}));
+  const key=seatKeyOf(car),other=car==='5'?'railSeats7':'railSeats5',theirs=s[railCarFlag(other)]===false?[]:seatTokens(railPassengerText(s,other)).map(t=>t.replace(SEAT_RE,'').trim());
+  const tokens=seatTokens(railPassengerText(s,key)),list=tokens.map(t=>({label:t.replace(SEAT_RE,'').trim(),seat:(t.match(SEAT_RE)||[])[1]||''}));
   for(const l of railPickPeople(s))if(!list.some(x=>x.label===l)&&!theirs.includes(l))list.push({label:l,seat:'',unpicked:true});
   return list;
 }
@@ -2005,7 +2005,7 @@ function assignSeat(s,car,label,seat){
   const key=seatKeyOf(car),list=seatMapPeople(s,car);
   for(const x of list)if(x.seat===seat)x.seat='';
   const me=list.find(x=>x.label===label);if(me){me.seat=seat;me.unpicked=false}
-  const other=car==='5'?'railSeats7':'railSeats5';if(s[railCarFlag(other)]!==false){const t=seatTokens(railPassengerText(s,other)).filter(x=>x.replace(SEAT_RE,'')!==label);s[other]=[];s[railCarNoteKey(other)]=t.join('、')}
+  const other=car==='5'?'railSeats7':'railSeats5';if(s[railCarFlag(other)]!==false){const t=seatTokens(railPassengerText(s,other)).filter(x=>x.replace(SEAT_RE,'').trim()!==label);s[other]=[];s[railCarNoteKey(other)]=t.join('、')}
   writeCarTokens(s,key,list);
 }
 function clearSeat(s,car,seat){
