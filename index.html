@@ -195,6 +195,7 @@ details:not([open])>.section-title:before{content:'▸'}
 .line-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:5px;align-items:start;margin-bottom:5px}
 .line-kind{font-size:15px;padding:4px 0;font-weight:700;border-radius:6px;color:#475a66;background:#fff}
 .line-row.kind-step .line-kind{color:#24323c}
+.line-row.kind-sub .line-kind{color:#3d5260;font-size:14px;letter-spacing:-.5px;white-space:nowrap}
 .line-row.kind-note .line-kind{color:#1847b8}
 .line-row.kind-contact .line-kind{color:#2c6b38;font-size:13.5px}
 .line-row.kind-pre .line-kind{color:#71818c;font-size:13.5px}
@@ -707,7 +708,7 @@ function setTripRole(s,role){const air=/機場$/.test(canon(s.place))||(!s.place
 const LEG_MODES={car:'車行',walk:'步行',none:'不列'};
 const TONES=['','red','blue','green','black'];
 const HEX={blue:'0000FF',red:'EE0000',green:'006600'};
-const LINE_KINDS={rites:[['step','步驟'],['note','※'],['pre','說明']],notes:[['note','※'],['pre','一般']]};
+const LINE_KINDS={rites:[['step','步驟'],['sub','(1)'],['note','※'],['pre','說明']],notes:[['note','※'],['pre','一般']]};
 const PT=724/522; // 預覽：表格寬 522pt 對應 724px
 
 // ── 常用資料庫預設值（可在「常用資料庫」修改，並以「匯出已校訂 HTML」寫回檔案）──
@@ -748,7 +749,7 @@ function importHsrNames(db){
   db.hsrNamesRevision=1;return db;
 }
 
-function normLines(a){return Array.isArray(a)?a.filter(l=>l&&typeof l.text==='string').map(l=>({id:typeof l.id==='string'?l.id:uid(),kind:['pre','step','note','contact'].includes(l.kind)?l.kind:'pre',text:l.text,tone:TONES.includes(l.tone)?l.tone:'',bold:typeof l.bold==='boolean'?l.bold:null})):[]}
+function normLines(a){return Array.isArray(a)?a.filter(l=>l&&typeof l.text==='string').map(l=>({id:typeof l.id==='string'?l.id:uid(),kind:['pre','step','sub','note','contact'].includes(l.kind)?l.kind:'pre',text:l.text,tone:TONES.includes(l.tone)?l.tone:'',bold:typeof l.bold==='boolean'?l.bold:null})):[]}
 function normalizePlace(p){return {id:typeof p.id==='string'?p.id:uid(),name:String(p.name||'').trim(),address:String(p.address||''),city:cityName(p.city)||guessCity(p.name,p.address),placeLines:String(p.placeLines||''),rites:normLines(p.rites),notes:normLines(p.notes)}}
 function transportPlaceName(name){const key=canon(name);const station=IMPORTED_HSR_NAMES.find(n=>canon(n)===key);if(station)return station;return AIRPORT_PLACES.find(p=>[p.name,...p.aliases].some(n=>canon(n)===key))?.name||''}
 function normalizeHistoryRecord(raw){
@@ -935,14 +936,15 @@ function placeCell(i){
 }
 const joinRiteText=t=>String(t).replace(/\s+/g,(m,at,str)=>/[A-Za-z0-9]/.test(str[at-1]||'')&&/[A-Za-z0-9]/.test(str[at+m.length]||'')?' ':'');
 function ritesCell(i){
-  const s=state.stops[i],ps=[];let n=0,prev=null;const LH=s.type==='hsr_depart'?280:320;// 高鐵出發站行高 14pt
+  const s=state.stops[i],ps=[];let n=0,m=0,prev=null;const LH=s.type==='hsr_depart'?280:320;// 高鐵出發站行高 14pt
   for(const text of railSeatingLines(s))ps.push(P([R(text)],{jc:'both',line:LH}));
   // 儀節輸入框內的換行、空格只供編輯閱讀，輸出時一律接起來；只有兩邊都是英數字時保留一個半形空格
   for(const l0 of s.rites){
     const l={...l0,text:joinRiteText(l0.text)};
     if(!l.text.trim())continue;
     const c=lineColor('rites',l),b=lineBold('rites',l),gap=prev==='pre'&&l.kind!=='pre'?1:0;
-    if(l.kind==='step'){n++;ps.push(P([R(n+'.',b,c),...richRuns(l.text,{b,c},{parenPlain:true})],{jc:'both',line:LH,gap,hang:240}))}
+    if(l.kind==='step'){n++;m=0;ps.push(P([R(n+'.',b,c),...richRuns(l.text,{b,c},{parenPlain:true})],{jc:'both',line:LH,gap,hang:240}))}
+    else if(l.kind==='sub'){m++;ps.push(P([R('('+m+')',b,c),...richRuns(l.text,{b,c},{parenPlain:true})],{jc:'both',line:LH,gap,hang:360}))}// 次一階：(1)(2)… 每個步驟後重新編號，與步驟同一左緣
     else if(l.kind==='note')ps.push(P([R('※',b,c),...richRuns(l.text.replace(/^※\s*/,''),{b,c})],{jc:'both',line:LH,gap,hang:240}));
     else ps.push(P(richRuns(l.text,{b,c}),{jc:'both',line:LH,gap}));
     prev=l.kind;
@@ -1233,15 +1235,15 @@ function notePhraseRow(key,s){
 }
 function lineEditor(s,key,opt={}){
   const contact=opt.only==='contact',scope=key==='notes'?(contact?'contact':'other'):'';
-  const rows=s[key].map((l,i)=>[l,i]).filter(([l])=>key!=='notes'||(contact?l.kind==='contact':l.kind!=='contact'));let n=0;
+  const rows=s[key].map((l,i)=>[l,i]).filter(([l])=>key!=='notes'||(contact?l.kind==='contact':l.kind!=='contact'));let n=0,m=0;
   const title=contact?'聯絡人':key==='rites'?'儀節':'注意事項';
   const notesMain=key==='notes'&&!contact;
   let h=contact?`<div class="item-list-title contact-title"><h3>聯絡人</h3><button type="button" class="small" data-add-contact>＋ 聯絡人</button></div>`:`<div class="item-list-title">${notesMain?`<h3 class="card-toggle notes-toggle" data-toggle-notes role="button" tabindex="0" aria-expanded="${notesCardOpen}">${title}</h3><span class="notes-summary">${esc(notesSummary(s))}</span>`:`<h3>${title}</h3>`}${LINE_KINDS[key].map(([k,l])=>`<button type="button" class="small" data-line-add="${key}" data-kind="${k}">＋ ${l}</button>`).join('')}<button type="button" class="small" data-mark="${key}" title="在最後點選的行加入 *；選取文字時前後各加一個。成對 *文字* 以紅色粗體輸出">插入 *</button>${notesMain&&DB.notePhraseGroups.some(g=>g.items.length)?`<button type="button" class="small phrase-toggle ${phraseOpen?'on':''}" data-phrase-toggle aria-expanded="${phraseOpen}" title="展開或收起片語">片語${phraseOpen?' ▴':' ▾'}</button>`:''}</div>`;
   if(notesMain)h+='<div class="notes-body">';
   if(!contact&&key!=='rites')h+=notePhraseRow(key,s);
   h+=rows.map(([l,i],k)=>{
-    const tag=l.kind==='step'?(l.text.trim()?(++n)+'.':'#'):l.kind==='note'?'※':l.kind==='contact'?'聯絡':'說明',c=lineColor(key,l);
-    return `<div class="line-row kind-${l.kind} tone-${c||'black'} ${lineBold(key,l)?'bold':''}" data-list="${key}" data-index="${i}" ${scope?`data-scope="${scope}"`:''}><button type="button" class="line-kind" data-line-act="kind" ${contact?'disabled':''} title="${contact?'聯絡人（綠字）':`切換類型：${LINE_KINDS[key].map(x=>x[1]).join('／')}`}">${tag}</button><textarea rows="1" data-line-text="${key}" data-index="${i}" aria-label="${title}第 ${k+1} 行" ${contact?'placeholder="例如：主辦王○○09xx-xxxxxx"':''}>${esc(l.text)}</textarea><div class="line-tools"><button type="button" class="small tone-btn" data-line-act="tone" title="切換顏色"><span class="tone-dot ${c||'black'}"></span>${toneLabel(key,l)}</button>${l.kind==='step'||l.kind==='pre'?`<button type="button" class="small bold-btn ${lineBold(key,l)?'on':''}" data-line-act="bold" title="粗體">粗</button>`:''}${key==='notes'&&l.kind==='note'?'<button type="button" class="small phrase-save" data-phrase-save title="存為片語" aria-label="存為片語"></button>':''}<button type="button" class="small" data-line-act="up" ${k===0?'disabled':''} aria-label="上移">↑</button><button type="button" class="small" data-line-act="down" ${k===rows.length-1?'disabled':''} aria-label="下移">↓</button><button type="button" class="small danger" data-line-act="del" aria-label="刪除">×</button></div></div>`;
+    const tag=l.kind==='step'?(l.text.trim()?(m=0,(++n)+'.'):'#'):l.kind==='sub'?(l.text.trim()?'('+(++m)+')':'( )'):l.kind==='note'?'※':l.kind==='contact'?'聯絡':'說明',c=lineColor(key,l);
+    return `<div class="line-row kind-${l.kind} tone-${c||'black'} ${lineBold(key,l)?'bold':''}" data-list="${key}" data-index="${i}" ${scope?`data-scope="${scope}"`:''}><button type="button" class="line-kind" data-line-act="kind" ${contact?'disabled':''} title="${contact?'聯絡人（綠字）':`切換類型：${LINE_KINDS[key].map(x=>x[1]).join('／')}`}">${tag}</button><textarea rows="1" data-line-text="${key}" data-index="${i}" aria-label="${title}第 ${k+1} 行" ${contact?'placeholder="例如：主辦王○○09xx-xxxxxx"':''}>${esc(l.text)}</textarea><div class="line-tools"><button type="button" class="small tone-btn" data-line-act="tone" title="切換顏色"><span class="tone-dot ${c||'black'}"></span>${toneLabel(key,l)}</button>${l.kind==='step'||l.kind==='sub'||l.kind==='pre'?`<button type="button" class="small bold-btn ${lineBold(key,l)?'on':''}" data-line-act="bold" title="粗體">粗</button>`:''}${key==='notes'&&l.kind==='note'?'<button type="button" class="small phrase-save" data-phrase-save title="存為片語" aria-label="存為片語"></button>':''}<button type="button" class="small" data-line-act="up" ${k===0?'disabled':''} aria-label="上移">↑</button><button type="button" class="small" data-line-act="down" ${k===rows.length-1?'disabled':''} aria-label="下移">↓</button><button type="button" class="small danger" data-line-act="del" aria-label="刪除">×</button></div></div>`;
   }).join('');
   if(!rows.length&&!contact)h+=`<p class="empty-hint">${key==='rites'?'按「＋ 步驟」開始；可直接貼上整段文字，會自動分行。':'按「＋ ※」新增待確認事項；確認後點「待確認」改為「已確認」（藍字）。'}</p>`;
   if(notesMain)h+='</div>';
@@ -1448,7 +1450,7 @@ function parseLinesText(text,key){
     return blankLine(key==='rites'?'pre':'pre',t);
   });
 }
-function serializeLines(lines,key){let n=0;return lines.map(l=>l.kind==='step'?`${++n}.${l.text}`:l.kind==='note'?'※'+l.text:l.text).join('\n')}
+function serializeLines(lines,key){let n=0,m=0;return lines.map(l=>l.kind==='step'?(m=0,`${++n}.${l.text}`):l.kind==='sub'?`(${++m})${l.text}`:l.kind==='note'?'※'+l.text:l.text).join('\n')}
 let lastLineField=null;
 let lastLineBlur=0;
 $('editor').addEventListener('focusin',e=>{if(e.target.dataset.lineText)lastLineField=e.target});
