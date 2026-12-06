@@ -294,6 +294,14 @@ dialog p{font-size:18px;line-height:1.7;color:#566b78;white-space:pre-line}
 .cloud-size{font-size:14px;color:#7d8991}
 .cloud-empty{font-size:15px;color:#7d8991;padding:6px 0}
 #cloudDialog{max-width:640px}
+#importDialog{max-width:640px}
+#importDialog select{font-size:16px;padding:3px 6px}
+.cloud-tag{font-size:13px;color:#fff;background:#5d7f8c;border-radius:6px;padding:1px 6px;flex:none}
+.cloud-tag.road{background:#2f6db0}.cloud-tag.duty{background:#3d7d55}
+.import-stop{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line);font-size:16px}
+.import-stop input{flex:none;margin-top:5px}
+.import-stop small{color:#7d8991}
+[data-desk-action="importBtn"]{--ic:var(--i-open)}
 .rail-seating .seat-map-btn{font-size:14px!important;padding:2px 10px!important;white-space:nowrap}
 .rail-fixed .seat-map-btn{margin-left:auto;margin-right:31px}
 .rail-seating .rail-seat-row{padding:0 8px}
@@ -650,10 +658,10 @@ body[data-mobile-view="preview"] .preview-pane{animation:pm-fade .18s ease}
     <label class="header-field"><span>勤務日期</span><input id="headerDate" type="date" aria-label="勤務日期"></label>
     <button id="placeSyncBtn" type="button" class="accent" title="將勤務日期與各場所的會勘內容存入歷年勤務地點">行程存至資料庫</button>
   </div>
-  <div class="desk-toolbar"><button type="button" id="deskCloudChip" class="desk-chip" title="開啟雲端儲存"><span class="dot"></span><span class="txt">雲端未連線</span></button><button type="button" id="deskIssues" class="desk-chip warn" hidden title="查看待確認清單">待確認</button><span class="desk-spacer"></span><div class="desk-menu"><button type="button" class="desk-menu-btn" aria-haspopup="true" aria-expanded="false">資料庫 ▾</button><div class="desk-menu-panel" role="menu"><button type="button" data-desk-action="databaseBtn">常用資料庫</button><button type="button" data-desk-action="placeSyncBtn">行程存至資料庫</button></div></div><div class="desk-menu"><button type="button" class="desk-menu-btn" aria-haspopup="true" aria-expanded="false">檔案 ▾</button><div class="desk-menu-panel" role="menu"><span class="desk-menu-label">雲端</span><button type="button" data-desk-action="cloudSaveNow">儲存紀錄到雲端</button><button type="button" data-desk-action="cloudBtn">雲端儲存（開啟紀錄、同步資料庫）…</button><span class="desk-sep"></span><span class="desk-menu-label">本機檔案</span><button type="button" data-desk-action="openJsonBtn">讀取 JSON…</button><button type="button" data-desk-action="saveBtn">儲存 JSON</button><span class="desk-sep"></span><button type="button" data-desk-action="htmlExportBtn">匯出已校訂 HTML</button></div></div><button type="button" class="primary desk-word" data-desk-action="wordBtn">下載 Word</button></div>
+  <div class="desk-toolbar"><button type="button" id="deskCloudChip" class="desk-chip" title="開啟雲端儲存"><span class="dot"></span><span class="txt">雲端未連線</span></button><button type="button" id="deskIssues" class="desk-chip warn" hidden title="查看待確認清單">待確認</button><span class="desk-spacer"></span><div class="desk-menu"><button type="button" class="desk-menu-btn" aria-haspopup="true" aria-expanded="false">資料庫 ▾</button><div class="desk-menu-panel" role="menu"><button type="button" data-desk-action="databaseBtn">常用資料庫</button><button type="button" data-desk-action="placeSyncBtn">行程存至資料庫</button></div></div><div class="desk-menu"><button type="button" class="desk-menu-btn" aria-haspopup="true" aria-expanded="false">檔案 ▾</button><div class="desk-menu-panel" role="menu"><span class="desk-menu-label">雲端</span><button type="button" data-desk-action="cloudSaveNow">儲存紀錄到雲端</button><button type="button" data-desk-action="cloudBtn">雲端儲存（開啟紀錄、同步資料庫）…</button><span class="desk-sep"></span><span class="desk-menu-label">本機檔案</span><button type="button" data-desk-action="openJsonBtn">讀取 JSON…</button><button type="button" data-desk-action="importBtn">從道路表／勤務申請帶入行程…</button><button type="button" data-desk-action="saveBtn">儲存 JSON</button><span class="desk-sep"></span><button type="button" data-desk-action="htmlExportBtn">匯出已校訂 HTML</button></div></div><button type="button" class="primary desk-word" data-desk-action="wordBtn">下載 Word</button></div>
   <div class="header-actions" id="headerActions">
     <div class="header-group" role="group" aria-label="工具"><button id="databaseBtn" type="button">常用資料庫</button><button id="htmlExportBtn" type="button">匯出已校訂 HTML</button></div>
-    <div class="header-group" role="group" aria-label="讀取"><button id="openJsonBtn" type="button">讀取 JSON</button></div>
+    <div class="header-group" role="group" aria-label="讀取"><button id="openJsonBtn" type="button">讀取 JSON</button><button id="importBtn" type="button" title="從道路表或勤務申請的雲端檔案帶入日期、場所與時間">帶入行程</button></div>
     <div class="header-group" role="group" aria-label="雲端"><button id="cloudBtn" type="button" title="儲存與讀取雲端的會勘 JSON 及常用資料庫">雲端儲存</button></div>
     <div class="header-group" role="group" aria-label="存檔與輸出"><button id="saveBtn" type="button" class="save">儲存JSON</button><button id="wordBtn" type="button" class="primary">下載 Word</button></div>
   </div>
@@ -678,7 +686,7 @@ body[data-mobile-view="preview"] .preview-pane{animation:pm-fade .18s ease}
   </div>
 </main>
 <nav class="mobile-bottom mobile-tabbar" aria-label="主選單"><button type="button" data-mobile-tab="list" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg><span>行程</span></button><button type="button" data-mobile-tab="edit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg><span>編輯</span></button><button type="button" data-mobile-tab="preview" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M4 9h16M10 9v12"></path></svg><span>預覽</span></button><button type="button" data-mobile-tab="cloud" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"></path></svg><span>雲端</span></button><button type="button" data-tab-action="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>工具</span></button></nav>
-<dialog id="toolsSheet" class="tools-sheet" aria-label="工具"><div class="tools-sheet-head"><strong>工具</strong><button type="button" data-sheet-close>關閉</button></div><div class="tools-sheet-grid"><button type="button" data-sheet-action="addVisit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>新增場所</span></button><button type="button" data-sheet-action="wordBtn" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg><span>下載 Word</span></button><button type="button" data-sheet-action="openJsonBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"></path></svg><span>讀取 JSON</span></button><button type="button" data-sheet-action="saveBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"></path><path d="M8 4v5h7V4M8 20v-6h8v6"></path></svg><span>儲存 JSON</span></button><button type="button" data-sheet-action="databaseBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"></ellipse><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"></path></svg><span>常用資料庫</span></button><button type="button" data-sheet-action="placeSyncBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5l3 2"></path><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5M3.5 4v4.5H8"></path></svg><span>行程存至資料庫</span></button><button type="button" data-sheet-action="cloudSaveNow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"></path><path d="M12 15v-5M9.5 12.5 12 10l2.5 2.5"></path></svg><span>儲存紀錄到雲端</span></button><button type="button" data-sheet-action="htmlExportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"></path></svg><span>匯出已校訂 HTML</span></button></div></dialog>
+<dialog id="toolsSheet" class="tools-sheet" aria-label="工具"><div class="tools-sheet-head"><strong>工具</strong><button type="button" data-sheet-close>關閉</button></div><div class="tools-sheet-grid"><button type="button" data-sheet-action="addVisit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>新增場所</span></button><button type="button" data-sheet-action="wordBtn" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg><span>下載 Word</span></button><button type="button" data-sheet-action="openJsonBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"></path></svg><span>讀取 JSON</span></button><button type="button" data-sheet-action="importBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12M12 7l5 5-5 5M20 4v16"></path></svg><span>帶入行程</span></button><button type="button" data-sheet-action="saveBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"></path><path d="M8 4v5h7V4M8 20v-6h8v6"></path></svg><span>儲存 JSON</span></button><button type="button" data-sheet-action="databaseBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"></ellipse><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"></path></svg><span>常用資料庫</span></button><button type="button" data-sheet-action="placeSyncBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5l3 2"></path><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5M3.5 4v4.5H8"></path></svg><span>行程存至資料庫</span></button><button type="button" data-sheet-action="cloudSaveNow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"></path><path d="M12 15v-5M9.5 12.5 12 10l2.5 2.5"></path></svg><span>儲存紀錄到雲端</span></button><button type="button" data-sheet-action="htmlExportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"></path></svg><span>匯出已校訂 HTML</span></button></div></dialog>
 <div id="datalists" hidden></div>
 <input type="file" id="jsonFile" accept=".json,application/json" hidden>
 <input type="file" id="dbFile" accept=".json,application/json" hidden>
@@ -693,6 +701,21 @@ body[data-mobile-view="preview"] .preview-pane{animation:pm-fade .18s ease}
   <div class="db-footer"><span id="dbStatus" class="db-status" role="status">儲存後可「匯出已校訂 HTML」，將最新資料庫寫入 HTML，供離線使用。</span><div class="tool-row"><button id="dbHtmlExport" type="button" class="primary">匯出已校訂 HTML</button><button id="dbExport" type="button">備份資料庫</button><button id="dbImport" type="button">匯入資料庫</button></div></div>
 </dialog>
 
+<dialog id="importDialog">
+  <div class="db-header"><h2>帶入行程</h2><button id="importClose" type="button">關閉</button></div>
+  <p class="cloud-hint">從雲端的道路表或勤務申請挑一份，帶入日期、出發地與各站的類型、場所、縣市、時間、車次航班；常用場所的地址、儀節與注意事項會自動補上。只新增行程，不改動已填的內容；套用後可按「復原」。</p>
+  <section class="cloud-sec" id="importPick">
+    <div class="cloud-list-head" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>選擇檔案</h3><span style="display:flex;gap:6px"><select id="importFilter" aria-label="來源工具"><option value="">全部</option><option value="road">道路表</option><option value="duty">勤務申請</option></select><button type="button" id="importRefresh" class="small">↻ 重新整理</button></span></div>
+    <div id="importList" class="cloud-list"></div>
+  </section>
+  <section class="cloud-sec" id="importPreview" hidden>
+    <h3 id="importTitle"></h3>
+    <div id="importGlobal"></div>
+    <div id="importStops"></div>
+    <div class="tool-row" style="margin-top:8px"><button type="button" class="primary" id="importApply">帶入勾選的項目</button><button type="button" id="importBack">換一份</button></div>
+  </section>
+  <div id="importStatus" class="cloud-hint" role="status"></div>
+</dialog>
 <dialog id="cloudDialog">
   <div class="db-header"><h2>雲端儲存</h2><button id="cloudClose" type="button">關閉</button></div>
   <details class="cloud-sec" id="cloudSetup"><summary>連線設定</summary>
@@ -1086,7 +1109,7 @@ function originOptions(city){return originChoices().filter(p=>cityName(p.city)!=
 // 高鐵／機場的場所是固定清單，用下拉選單（手機的 datalist 常不顯示選項）
 function transportPlaceSelect(s){const names=[...placeOptions(s.city,s.type).matchAll(/value="([^"]*)"/g)].map(m=>m[1].replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#39;/g,"'"));if(s.place&&!names.includes(s.place))names.unshift(s.place);return selectEl('place','場所名稱',s.place,[['',names.length?'請選擇場所':'此縣市沒有高鐵站或機場'],...names.map(n=>[n,n])])}
 function placeOptions(city='',type='visit'){
-  const key=cityName(city),items=type==='visit'?DB.places:[...new Map(originChoices().map(p=>{const name=transportPlaceName(p.name);return name?[canon(name),{name,city:guessCity(name)}]:null}).filter(Boolean)).values()];
+  const key=cityName(city),items=type==='visit'?sharedVisitPlaces():[...new Map(originChoices().map(p=>{const name=transportPlaceName(p.name);return name?[canon(name),{name,city:guessCity(name)}]:null}).filter(Boolean)).values()];
   return items.filter(p=>!key||cityName(p.city)===key).map(p=>`<option value="${esc(p.name)}"></option>`).join('');
 }
 function cityOptions(value='',placeholder='全部縣市'){return [['',placeholder],...CITIES.map(c=>[c,c]),...(!CITIES.includes(value)&&value?[[value,value]]:[])].map(([v,l])=>`<option value="${esc(v)}" ${v===value?'selected':''}>${esc(l)}</option>`).join('')}
@@ -2112,4 +2135,199 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cwa-fetch]
 cloudStoreCfg();renderDatalists();render();
 if(!state.stops.length&&!ls.get(KEY.data))notify('可按「載入示範」看看完整範例');
 
+/* duty-shared v1 begin — 勤務工具共用：行程核心格式、共用地點與路線查詢（只讀，不寫入雲端）。
+   各工具各自內嵌同一份；修改時請同步更新 road-table-data/_共用/duty-shared.js。 */
+const DutyShared = (() => {
+  const CFG_KEY = 'road-editor-cloud:v1', CACHE_KEY = 'duty-shared-places:v1';
+  const DIRS = [
+    { tool: 'road', dir: '行程', label: '道路表' },
+    { tool: 'survey', dir: '會勘紀錄', label: '會勘紀錄' },
+    { tool: 'duty', dir: '勤務申請', label: '勤務申請' }
+  ];
+  const LIB = { road: '資料庫/library.json', survey: '資料庫/會勘資料庫.json' };
+  const HSR_TPE = '高鐵臺北站';
+  const str = v => (v == null ? '' : String(v)).trim();
+  const canon = v => str(v).replace(/台/g, '臺').replace(/[\s　()（）\-－·．.]/g, '').toLowerCase();
+  const hhmm = v => { const m = str(v).match(/^(\d{1,2}):?(\d{2})$/); return m ? m[1].padStart(2, '0') + m[2] : str(v); };
+  const cfg = () => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}') || {}; } catch (e) { return {}; } };
+  const ready = () => { const c = cfg(); return !!(c.token && c.repo); };
+
+  async function api(path, raw) {
+    const c = cfg();
+    if (!c.token || !c.repo) throw Object.assign(new Error('尚未設定雲端連線，請先在「雲端儲存」完成連線設定。'), { status: 0 });
+    const url = `https://api.github.com/repos/${c.repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
+    const res = await fetch(url, { cache: 'no-store', headers: { Authorization: 'Bearer ' + c.token, Accept: raw ? 'application/vnd.github.raw' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+    if (res.ok) return raw ? res.text() : res.json();
+    const err = new Error(res.status === 401 ? '權杖無效或已過期，請重新設定。' : res.status === 404 ? '雲端找不到這個檔案或資料夾。' : res.status === 403 ? 'GitHub 拒絕存取或使用次數已達上限，請稍後再試。' : `GitHub 回應錯誤（${res.status}）。`);
+    err.status = res.status; throw err;
+  }
+
+  /* ── 行程核心 v1 ── */
+  function detect(d) {
+    if (!d || typeof d !== 'object') return '';
+    if (d.kind === 'survey-record') return 'survey';
+    if (d.kind === 'duty-request' || (Array.isArray(d.points) && d.dutyDate !== undefined)) return 'duty';
+    if (!d.kind && Array.isArray(d.stops) && d.global) return 'road';
+    return '';
+  }
+  const coreStop = s => ({
+    type: str(s.type) || 'visit', place: str(s.place), city: str(s.city), address: str(s.address),
+    arrive: hhmm(s.arrive), depart: hhmm(s.depart), trainNo: str(s.trainNo), airline: str(s.airline), flightNo: str(s.flightNo), route: str(s.route)
+  });
+  function toCore(d, path = '') {
+    const tool = detect(d);
+    const core = { kind: 'duty-trip-core', schema: 1, date: '', name: str(d && d.name), source: { tool, path, savedAt: str(d && d.savedAt) }, origin: { place: '', city: '', depart: '' }, returnTo: '', stops: [] };
+    if (tool === 'road') {
+      const g = d.global || {};
+      core.date = str(g.date);
+      core.origin = { place: str(g.place), city: str(g.city), depart: hhmm(g.depart) };
+      core.stops = (d.stops || []).map(coreStop);
+    } else if (tool === 'survey') {
+      const g = d.global || {};
+      core.date = str(g.date);
+      core.origin = { place: str(g.origin), city: str(g.originCity), depart: hhmm(g.depart) };
+      core.returnTo = str(g.returnTo);
+      core.stops = (d.stops || []).map(coreStop);
+    } else if (tool === 'duty') {
+      core.date = str(d.dutyDate);
+      core.stops = (d.points || []).map(p => {
+        const [arrive, depart] = str(p.time).split(/\s*[-~～－]\s*/);
+        const station = str(p.station);
+        return { type: station ? 'hsr_arrive' : 'visit', place: station === HSR_TPE ? HSR_TPE : station ? '' : str(p.location), city: station === HSR_TPE ? '臺北市' : str(p.region), address: '', arrive: hhmm(arrive), depart: hhmm(depart), trainNo: '', airline: '', flightNo: '', route: '' };
+      });
+    } else throw new Error('看不出這是哪個工具的檔案。');
+    return core;
+  }
+
+  async function listTrips(tools) {
+    const out = [];
+    for (const d of DIRS.filter(x => !tools || tools.includes(x.tool))) {
+      let items = [];
+      try { items = await api(d.dir); } catch (e) { if (e.status !== 404) throw e; }
+      for (const f of Array.isArray(items) ? items : []) if (f.type === 'file' && /\.json$/i.test(f.name)) out.push({ tool: d.tool, label: d.label, name: f.name.replace(/\.json$/i, ''), path: f.path, size: f.size });
+    }
+    return out;
+  }
+  async function readTrip(path) { return toCore(JSON.parse(await api(path, true)), path); }
+
+  /* ── 共用地點與路線：道路表資料庫為路線來源，會勘資料庫補地址 ── */
+  let index = null;
+  function build(road, survey) {
+    const map = new Map();
+    const put = (name, patch) => {
+      const key = canon(name); if (!key) return null;
+      const cur = map.get(key) || { name: str(name), aliases: [], city: '', address: '', routes: [], history: [], from: [] };
+      for (const [k, v] of Object.entries(patch)) {
+        if (k === 'aliases' || k === 'routes' || k === 'history' || k === 'from') cur[k] = cur[k].concat(v || []);
+        else if (!cur[k] && v) cur[k] = v;
+      }
+      map.set(key, cur); return cur;
+    };
+    const db = road && road.database || {};
+    for (const p of db.places || []) {
+      const routes = (Array.isArray(p.routes) && p.routes.length ? p.routes : [{ from: p.from, route: p.route, monthParity: p.monthParity }])
+        .filter(r => r && str(r.route)).map(r => ({ from: str(r.from), route: str(r.route), reserveRoute: str(r.reserveRoute), monthParity: str(r.monthParity) }));
+      const hit = put(p.name, { city: str(p.city), aliases: (p.aliases || []).map(str).filter(Boolean), routes, from: ['道路表'] });
+      for (const a of hit ? hit.aliases : []) if (!map.has(canon(a))) map.set(canon(a), hit);
+    }
+    const h = road && road.history;
+    if (h && Array.isArray(h.rows)) {
+      const S = Array.isArray(h.strings) ? h.strings : [];
+      const val = v => typeof v === 'number' ? str(S[v]) : str(v);
+      for (const row of h.rows) {
+        const [date, name, note, outbound, returnRoute, , , , reserveRoute] = h.version === 2 ? row : [row[0], row[1], row[3], ...row.slice(4)];
+        const n = val(name); if (!n) continue;
+        const rec = { date: str(date), note: val(note), outbound: str(outbound), returnRoute: str(returnRoute), reserveRoute: str(reserveRoute) };
+        const hit = put(n, { history: rec.outbound || rec.returnRoute ? [rec] : [], from: ['歷年勤務'] });
+        if (hit && rec.date > (hit.lastDate || '')) hit.lastDate = rec.date;
+      }
+    }
+    const sdb = survey && survey.database || {};
+    for (const p of sdb.places || []) put(p.name, { city: str(p.city), address: str(p.address), from: ['會勘'] });
+    for (const r of sdb.history || []) put(r.name, { city: str(r.city), address: str(r.stop && r.stop.address), from: ['會勘'] });
+    const seen = new Set(), list = [];
+    for (const p of map.values()) if (!seen.has(p)) { seen.add(p); p.from = [...new Set(p.from)]; p.history.sort((a, b) => b.date.localeCompare(a.date)); p.lastDate = p.lastDate || ''; list.push(p); }
+    list.sort((a, b) => (b.routes.length - a.routes.length) || b.lastDate.localeCompare(a.lastDate));
+    return { map, list };
+  }
+  function saveCache(list) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ repo: cfg().repo, at: new Date().toISOString(), places: list.map(p => [p.name, p.city, p.address, p.aliases.length ? p.aliases : 0, p.lastDate, p.routes.length, p.from]) })); } catch (e) {}
+  }
+  function cached() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (!c || !Array.isArray(c.places)) return null;
+      const map = new Map(), list = c.places.map(([name, city, address, aliases, lastDate, routeCount, from]) => ({ name, city, address, aliases: aliases || [], routes: [], routeCount: routeCount || 0, history: [], from: from || [], lastDate: lastDate || '' }));
+      for (const p of list) { map.set(canon(p.name), p); for (const a of p.aliases) if (!map.has(canon(a))) map.set(canon(a), p); }
+      return { map, list, at: c.at, partial: true };
+    } catch (e) { return null; }
+  }
+  async function loadPlaces(force) {
+    if (index && !index.partial && !force) return index;
+    const get = async path => { try { return JSON.parse(await api(path, true)); } catch (e) { if (e.status === 404) return null; throw e; } };
+    const [road, survey] = await Promise.all([get(LIB.road), get(LIB.survey)]);
+    index = build(road, survey); index.at = new Date().toISOString();
+    saveCache(index.list);
+    return index;
+  }
+  const places = () => index || (index = cached()) || { map: new Map(), list: [], partial: true };
+  const findPlace = name => places().map.get(canon(name)) || null;
+  function search(q, limit = 30) {
+    const k = canon(q), list = places().list;
+    if (!k) return list.slice(0, limit);
+    const starts = [], has = [];
+    for (const p of list) { const names = [p.name, ...p.aliases].map(canon); if (names.some(n => n.startsWith(k))) starts.push(p); else if (names.some(n => n.includes(k))) has.push(p); if (starts.length >= limit) break; }
+    return starts.concat(has).slice(0, limit);
+  }
+
+  return { DIRS, canon, hhmm, ready, api, detect, toCore, listTrips, readTrip, loadPlaces, places, findPlace, search, _build: build };
+})();
+/* duty-shared v1 end */
+
+/* ── 共用地點：一般場所的建議清單加入道路表資料庫的地點（只讀） ── */
+function sharedVisitPlaces(){const have=new Set(DB.places.map(p=>canon(p.name)));const extra=typeof DutyShared==='undefined'?[]:DutyShared.places().list.filter(p=>p.city&&p.from.includes('道路表')&&!have.has(canon(p.name))).map(p=>({name:p.name,city:cityName(p.city)||p.city}));return DB.places.concat(extra)}
+(()=>{let at='';try{at=(JSON.parse(ls.get('duty-shared-places:v1')||'{}')||{}).at||''}catch{}if(DutyShared.ready()&&(!at||Date.now()-Date.parse(at)>12*3600e3))DutyShared.loadPlaces().then(()=>render()).catch(()=>{})})();
+
+/* ── 帶入行程：讀道路表或勤務申請的雲端檔案，轉成會勘行程 ── */
+let importFiles=null,importCore=null;
+const IMPORT_TYPE_LABEL={visit:'一般場所',hsr_depart:'高鐵／機場出發',hsr_arrive:'高鐵／機場抵達',air_depart:'機場出發',air_arrive:'機場抵達',final:'最後抵達'};
+function importStatus(t,bad){$('importStatus').textContent=t||'';$('importStatus').style.color=bad?'#ad3d40':''}
+const importErr=e=>e instanceof TypeError?'網路連線失敗，請確認網路。':e instanceof SyntaxError?'雲端檔案內容格式錯誤。':e.message||String(e);
+function importListRender(){const f=$('importFilter').value,files=(importFiles||[]).filter(x=>!f||x.tool===f);$('importList').innerHTML=!importFiles?'<div class="cloud-empty">讀取中…</div>':files.length?files.map(x=>`<div class="cloud-row" data-path="${esc(x.path)}"><span class="cloud-tag ${x.tool}">${esc(x.label)}</span><span class="cloud-name" title="${esc(x.name)}">${esc(x.name)}</span><button type="button" class="small" data-import-pick>選擇</button></div>`).join(''):'<div class="cloud-empty">雲端沒有可帶入的檔案。</div>'}
+async function importLoadList(){importFiles=null;importListRender();importStatus('讀取雲端檔案…');try{importFiles=(await DutyShared.listTrips(['road','duty'])).sort((a,b)=>b.name.localeCompare(a.name,'zh-Hant',{numeric:true}));importStatus(`共 ${importFiles.length} 份`)}catch(e){importFiles=[];importStatus(importErr(e),true)}importListRender()}
+// 行程核心的一站 → 會勘的一站；道路表把機場也記成 hsr_*，場所含「機場」時改成 air_*。
+function coreToSurveyStop(c){let type=c.type;if(/^hsr_/.test(type)&&/機場/.test(c.place))type=type.replace('hsr_','air_');if(!TYPES[type])type='visit';const s=blankStop(type,c.place);Object.assign(s,{city:cityName(c.city)||s.city,arrive:c.arrive,depart:c.depart,trainNo:c.trainNo,airline:c.airline,flightNo:c.flightNo});if(c.address)s.address=c.address;return s}
+function importPreview(core){
+  importCore=core;$('importPick').hidden=true;$('importPreview').hidden=false;
+  const g=state.global,src=core.source.tool==='road'?'道路表':'勤務申請';$('importTitle').textContent=`${src}：${core.source.path.split('/').pop().replace(/\.json$/i,'')}`;
+  const row=(id,on,dis,text,sub)=>`<label class="import-stop"><input type="checkbox" data-g="${id}"${on?' checked':''}${dis?' disabled':''}><span>${esc(text)}${sub?`<br><small>${esc(sub)}</small>`:''}</span></label>`;
+  const o=core.origin,fin=core.stops.filter(s=>s.type==='final').pop();
+  $('importGlobal').innerHTML=
+    row('date',core.date&&core.date!==g.date,!core.date||core.date===g.date,!core.date?'檔案沒有日期':core.date===g.date?`日期相同（${core.date}）`:`勤務日期改為 ${core.date}（目前 ${g.date||'未填'}）`)+
+    (o.place?row('origin',(!g.origin||g.origin===blankState().global.origin)&&canon(g.origin)!==canon(o.place)||(canon(g.origin)===canon(o.place)&&o.depart&&!g.depart),false,`出發地：${o.place}${o.depart?'　出發 '+o.depart:''}`,g.origin&&canon(g.origin)!==canon(o.place)?`目前為「${g.origin}」`:''):'')+
+    (fin&&fin.place?row('return',!g.returnTo||g.returnTo===blankState().global.returnTo,false,`返抵場所：${fin.place}`,'道路表的「最後抵達」'):'');
+  const have=new Set(state.stops.map(s=>canon(s.place)).filter(Boolean));
+  $('importStops').innerHTML=core.stops.map((c,i)=>{if(c.type==='final')return '';const dup=have.has(canon(c.place))||(core.origin.place&&canon(c.place)===canon(core.origin.place)&&i===core.stops.length-1);const t=[c.arrive,c.depart].filter(Boolean).join('-');const extra=[c.trainNo&&'車次 '+c.trainNo,c.flightNo&&'航班 '+c.airline+c.flightNo].filter(Boolean).join('　');
+    return `<label class="import-stop"><input type="checkbox" data-i="${i}"${dup?'':' checked'}><span>${esc([cityName(c.city)||c.city,c.place||'(場所未填)'].filter(Boolean).join(' · '))}　${esc(t||'時間未填')}<br><small>${esc(IMPORT_TYPE_LABEL[c.type]||c.type)}${extra?'　'+esc(extra):''}${dup?(have.has(canon(c.place))?'（目前已有這個場所，預設不帶入）':'（與出發地相同，通常是返抵寓所，預設不帶入）'):''}</small></span></label>`}).join('')||'<div class="cloud-empty">這份檔案沒有行程。</div>';
+  importStatus('');
+}
+function importApply(){
+  if(!importCore)return;const on=k=>$('importGlobal').querySelector(`[data-g="${k}"]`)?.checked;
+  const picked=[...$('importStops').querySelectorAll('input:checked')].map(cb=>importCore.stops[+cb.dataset.i]);
+  if(!picked.length&&!on('date')&&!on('origin')&&!on('return')){importStatus('請至少勾選一項。',true);return}
+  pushUndo();const g=state.global,o=importCore.origin;
+  if(on('date'))g.date=importCore.date;
+  if(on('origin')){g.origin=o.place;g.originCity=cityName(o.city)||originCityOf(o.place);if(o.depart){g.depart=o.depart;g.autoDepart=false}}
+  if(on('return')){const fin=importCore.stops.filter(s=>s.type==='final').pop();if(fin)g.returnTo=fin.place}
+  if(picked.length&&state.stops.every(s=>!s.place.trim()))state.stops=[];
+  const added=picked.map(c=>{const s=normalizeStop(coreToSurveyStop(c));applyPlace(s,true);return s});
+  state.stops.push(...added);if(added[0])selected=added[0].id;
+  render();persist();$('importDialog').close();notify(`已帶入 ${added.length} 站行程，可按「復原」還原`);
+}
+$('importBtn').onclick=()=>{$('importPick').hidden=false;$('importPreview').hidden=true;importCore=null;$('importDialog').showModal();if(!DutyShared.ready()){importFiles=[];importListRender();importStatus('尚未設定雲端連線，請先在「雲端儲存」完成連線設定。',true);return}importLoadList();DutyShared.loadPlaces().catch(()=>{})};
+$('importClose').onclick=()=>$('importDialog').close();
+$('importFilter').onchange=importListRender;$('importRefresh').onclick=importLoadList;
+$('importBack').onclick=()=>{$('importPick').hidden=false;$('importPreview').hidden=true;importStatus('')};
+$('importApply').onclick=importApply;
+$('importDialog').addEventListener('click',e=>{if(e.target===$('importDialog'))return $('importDialog').close();const b=e.target.closest('[data-import-pick]');if(!b)return;importStatus('讀取檔案…');DutyShared.readTrip(b.closest('.cloud-row').dataset.path).then(importPreview).catch(err=>importStatus(importErr(err),true))});
 </script></body></html>
