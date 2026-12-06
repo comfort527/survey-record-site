@@ -325,7 +325,7 @@ dialog p{font-size:18px;line-height:1.7;color:#566b78;white-space:pre-line}
 .mobile-nav,.mobile-bottom{display:none}
 
 /* ── 中尺寸 ── */
-@media(max-width:1200px){.editor-columns{display:flex;flex-direction:column;gap:10px;align-items:stretch}.editor-main>*,.editor-side>*{min-width:0;max-width:100%}.editor-columns>.editor-main,.editor-columns>.editor-side{display:contents}.editor-main>.basic-single-row{order:1}.editor-main>.transport-inline-block{order:2}.editor-main>.place-card{order:3}.editor-main>.time-section{order:4}.editor-main>.contact-section{order:5}.editor-side>.unit-section{order:6}.editor-main>.notes-section{order:7}}
+@media(max-width:1200px){.editor-columns{display:flex;flex-direction:column;gap:10px;align-items:stretch}.editor-main>*,.editor-side>*{min-width:0;max-width:100%}.editor-columns>.editor-main,.editor-columns>.editor-side{display:contents}.editor-main>.basic-single-row{order:1}.editor-main>.transport-inline-block{order:2}.editor-main>.place-card{order:3}.editor-main>.time-section{order:4}.editor-main>.unit-section{order:5}.editor-side>.contact-section{order:6}.editor-side>.notes-section{order:7}}
 @media(min-width:1401px){.basic-single-row{width:calc((100% - 12px) / 2.15)}}
 /* 電腦版兩欄時，右欄（儀節）跟著編輯區捲動停在上方；儀節比畫面長時可在右欄內捲動 */
 @media(min-width:1201px){.editor-columns>.editor-side{position:sticky;top:0;max-height:calc(var(--editor-h,80vh) - 28px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:18px}}
@@ -1209,10 +1209,10 @@ function editorStop(s,i){
       <div class="tool-row">${prepButtons(s)}</div>
       </div>
     </div>
+    <div class="block unit-section">${railSeatingEditor(s)}${s.type==='hsr_depart'?'':lineEditor(s,'rites')}</div>
+  </div><div class="editor-side">
     <div class="block contact-section ${advCardOpen?'':'is-collapsed'}">${advanceEditor(s)}<div class="adv-body-tail">${s.type==='hsr_depart'?'':lineEditor(s,'notes',{only:'contact'})}</div></div>
     ${s.type==='hsr_depart'?'':`<div class="block notes-section ${notesCardOpen?'':'is-collapsed'}">${lineEditor(s,'notes')}</div>`}
-  </div><div class="editor-side">
-    <div class="block unit-section">${railSeatingEditor(s)}${s.type==='hsr_depart'?'':lineEditor(s,'rites')}</div>
   </div></div>`;
 }
 function railSeatLabel(name){const chars=[...String(name).trim()];return chars.length>1?chars.slice(1).join(''):chars.join('')}
